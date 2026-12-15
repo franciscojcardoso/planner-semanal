@@ -20,14 +20,14 @@
       <span class="save-status" id="save-status" aria-live="polite">Salvo</span>
     </div>
     <div class="toolbar-actions">
-      <button type="button" class="btn btn-secondary" id="btn-sync-config" title="Configurar sincronização com GitHub">
+      <button type="button" class="btn btn-secondary" id="btn-sync-config" title="Sincronizar alterações com o GitHub">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
           <path d="M3 3v5h5"></path>
           <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
           <path d="M16 16h5v5"></path>
         </svg>
-        <span class="btn-label">GitHub Sync</span>
+        <span class="btn-label">Sincronizar</span>
       </button>
       <button type="button" class="btn btn-secondary" id="btn-export-json" title="Baixar backup em JSON">
         <span class="btn-label">Exportar JSON</span>
@@ -272,31 +272,18 @@
     </div>
   </dialog>
 
-  <!-- Modal de configuração de sincronização GitHub (opcional para editar do celular/outro PC) -->
+  <!-- Modal simples apenas na 1ª vez no celular/outro PC para informar o token -->
   <dialog class="confirm-dialog sync-dialog no-print" id="sync-dialog">
     <form method="dialog" class="dialog-content" id="sync-form">
-      <h3>Sincronização com GitHub</h3>
-      <p>Configure seu repositório para puxar e enviar alterações direto do celular ou de outro PC.</p>
+      <h3>Autorizar este aparelho</h3>
+      <p>Informe seu token do GitHub uma única vez neste aparelho para enviar alterações com 1 clique.</p>
       <label class="form-field">
-        <span>Repositório (usuario/repo)</span>
-        <input type="text" id="gh-repo" placeholder="ex: francisco/planner" autocomplete="off">
-      </label>
-      <label class="form-field">
-        <span>Branch</span>
-        <input type="text" id="gh-branch" value="main" autocomplete="off">
-      </label>
-      <label class="form-field">
-        <span>Arquivo JSON</span>
-        <input type="text" id="gh-path" value="planner-data.json" autocomplete="off">
-      </label>
-      <label class="form-field">
-        <span>Personal Access Token (salvo só neste aparelho)</span>
+        <span>Token do GitHub</span>
         <input type="password" id="gh-token" placeholder="github_pat_..." autocomplete="off">
       </label>
       <div class="dialog-actions sync-actions">
-        <button type="button" class="btn btn-secondary" id="btn-gh-pull">Puxar agora</button>
-        <button type="submit" value="cancel" class="btn btn-secondary">Fechar</button>
-        <button type="button" class="btn btn-primary" id="btn-gh-save">Salvar e Sincronizar</button>
+        <button type="submit" value="cancel" class="btn btn-secondary">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-gh-save">Salvar e Enviar</button>
       </div>
     </form>
   </dialog>

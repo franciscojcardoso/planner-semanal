@@ -2,6 +2,9 @@
   const STORAGE_KEY = "planner-semanal-v2";
   const GH_CONFIG_KEY = "planner-semanal-gh-config";
   const API_URL = "/api/planner";
+  const DEFAULT_GH_REPO = "franciscojcardoso/planner-semanal";
+  const DEFAULT_GH_BRANCH = "main";
+  const DEFAULT_GH_PATH = "planner-data.json";
 
   const LIST_IDS = [
     "backlog",
@@ -73,15 +76,11 @@
   const moveOptionsEl = document.getElementById("move-options");
   const btnCloseMove = document.getElementById("btn-close-move");
 
-  // Modal GitHub Sync
+  // Modal GitHub Sync (1º acesso)
   const btnSyncConfig = document.getElementById("btn-sync-config");
   const syncDialog = document.getElementById("sync-dialog");
-  const ghRepoInput = document.getElementById("gh-repo");
-  const ghBranchInput = document.getElementById("gh-branch");
-  const ghPathInput = document.getElementById("gh-path");
   const ghTokenInput = document.getElementById("gh-token");
   const btnGhSave = document.getElementById("btn-gh-save");
-  const btnGhPull = document.getElementById("btn-gh-pull");
 
   let state = createEmptyState();
   let serverAvailable = false;
@@ -171,11 +170,11 @@
       const raw = localStorage.getItem(GH_CONFIG_KEY);
       if (!raw) return null;
       const cfg = JSON.parse(raw);
-      if (cfg && cfg.repo && cfg.token) {
+      if (cfg && cfg.token) {
         return {
-          repo: cfg.repo.trim(),
-          branch: (cfg.branch || "main").trim(),
-          path: (cfg.path || "planner-data.json").trim(),
+          repo: (cfg.repo || DEFAULT_GH_REPO).trim(),
+          branch: (cfg.branch || DEFAULT_GH_BRANCH).trim(),
+          path: (cfg.path || DEFAULT_GH_PATH).trim(),
           token: cfg.token.trim(),
         };
       }
@@ -858,66 +857,67 @@
     moveDialog.close();
   });
 
-  // ===== Modal GitHub Sync =====
-  btnSyncConfig.addEventListener("click", () => {
+  // ===== Botão Sincronizar (1 clique) =====
+  async function syncNow() {
+    // Se estiver rodando com server.js local, salva e executa sync-git.ps1 direto
+    if (serverAvailable) {
+      setStatus("Sincronizando...", "");
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state),
+        });
+        const res = await fetch("/api/sync", { method: "POST" });
+        if (!res.ok) throw new Error("Erro ao sincronizar");
+        setStatus("Sincronizado", "synced");
+      } catch {
+        setStatus("Erro ao sincronizar", "local");
+      }
+      return;
+    }
+
+    // No GitHub Pages / celular: envia direto se já tiver token salvo
     const cfg = getGhConfig();
-    if (cfg) {
-      ghRepoInput.value = cfg.repo;
-      ghBranchInput.value = cfg.branch;
-      ghPathInput.value = cfg.path;
-      ghTokenInput.value = cfg.token;
+    if (!cfg) {
+      ghTokenInput.value = "";
+      if (typeof syncDialog.showModal === "function") {
+        syncDialog.showModal();
+      }
+      return;
     }
-    if (typeof syncDialog.showModal === "function") {
-      syncDialog.showModal();
+
+    setStatus("Sincronizando...", "");
+    try {
+      if (!ghSha) {
+        await pullFromGitHub(cfg).catch(() => null);
+      }
+      await pushToGitHub(cfg);
+    } catch (err) {
+      setStatus("Erro ao sincronizar", "local");
+      alert(`Falha ao sincronizar: ${err.message}`);
     }
+  }
+
+  btnSyncConfig.addEventListener("click", () => {
+    syncNow();
   });
 
   btnGhSave.addEventListener("click", async () => {
-    const cfg = {
-      repo: ghRepoInput.value.trim(),
-      branch: ghBranchInput.value.trim() || "main",
-      path: ghPathInput.value.trim() || "planner-data.json",
-      token: ghTokenInput.value.trim(),
-    };
-    if (!cfg.repo || !cfg.token) {
-      alert("Preencha o repositório (usuario/repo) e o Token.");
+    const token = ghTokenInput.value.trim();
+    if (!token) {
+      alert("Informe o token do GitHub.");
       return;
     }
-    saveGhConfig(cfg);
-    setStatus("Sincronizando...", "");
-    try {
-      await pullFromGitHub(cfg).catch(() => null);
-      await pushToGitHub(cfg);
-      syncDialog.close();
-    } catch (err) {
-      setStatus("Erro no GitHub Sync", "local");
-      alert(`Falha ao sincronizar: ${err.message}`);
-    }
-  });
-
-  btnGhPull.addEventListener("click", async () => {
     const cfg = {
-      repo: ghRepoInput.value.trim(),
-      branch: ghBranchInput.value.trim() || "main",
-      path: ghPathInput.value.trim() || "planner-data.json",
-      token: ghTokenInput.value.trim(),
+      repo: DEFAULT_GH_REPO,
+      branch: DEFAULT_GH_BRANCH,
+      path: DEFAULT_GH_PATH,
+      token,
     };
-    if (!cfg.repo || !cfg.token) {
-      alert("Preencha o repositório (usuario/repo) e o Token.");
-      return;
-    }
     saveGhConfig(cfg);
-    setStatus("Puxando do GitHub...", "");
-    try {
-      state = await pullFromGitHub(cfg);
-      saveToLocalStorage();
-      renderAll();
-      setStatus("Sincronizado", "synced");
-      syncDialog.close();
-    } catch (err) {
-      setStatus("Erro ao puxar", "local");
-      alert(`Falha ao puxar: ${err.message}`);
-    }
+    syncDialog.close();
+    await syncNow();
   });
 
   btnClearAll.addEventListener("click", () => {

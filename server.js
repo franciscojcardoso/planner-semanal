@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { execFile } = require("child_process");
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -59,6 +60,23 @@ const server = http.createServer((req, res) => {
         sendJson(res, 400, { error: "Invalid JSON payload" });
       }
     });
+    return;
+  }
+
+  // API para sincronizar com o Git (commit + push)
+  if (urlPath === "/api/sync" && req.method === "POST") {
+    const syncScript = path.join(ROOT, "sync-git.ps1");
+    execFile(
+      "powershell.exe",
+      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", syncScript],
+      { cwd: ROOT },
+      (err) => {
+        if (err) {
+          return sendJson(res, 500, { error: "Falha ao sincronizar com o Git" });
+        }
+        sendJson(res, 200, { ok: true });
+      }
+    );
     return;
   }
 
