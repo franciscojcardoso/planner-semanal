@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#333538">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Planner">
+  <title>Planner Semanal</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar no-print" aria-label="Controles do planner">
+    <div class="toolbar-left">
+      <span class="toolbar-title">Planner Semanal</span>
+      <span class="save-status" id="save-status" aria-live="polite">Salvo</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" id="btn-sync-config" title="Configurar sincronização com GitHub">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+          <path d="M16 16h5v5"></path>
+        </svg>
+        <span class="btn-label">GitHub Sync</span>
+      </button>
+      <button type="button" class="btn btn-secondary" id="btn-export-json" title="Baixar backup em JSON">
+        <span class="btn-label">Exportar JSON</span>
+      </button>
+      <button type="button" class="btn btn-secondary" id="btn-import-json" title="Carregar de um arquivo JSON">
+        <span class="btn-label">Importar JSON</span>
+      </button>
+      <input type="file" id="import-json-input" accept=".json,application/json" hidden>
+      <button type="button" class="btn btn-secondary" id="btn-fill-week" title="Preencher datas da semana atual">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span class="btn-label">Semana Atual</span>
+      </button>
+      <button type="button" class="btn btn-danger" id="btn-clear-all" title="Limpar todo o planner">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+        </svg>
+        <span class="btn-label">Limpar</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btn-print" title="Imprimir em A4 Paisagem">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span class="btn-label">Imprimir A4</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navegação por abas para celular -->
+  <nav class="mobile-tabs no-print" aria-label="Navegação mobile">
+    <button type="button" class="mobile-tab" data-tab="backlog">Backlog</button>
+    <button type="button" class="mobile-tab active" data-tab="semana">Semana</button>
+    <button type="button" class="mobile-tab" data-tab="concluidas">Concluídas</button>
+  </nav>
+
+  <main class="workspace" data-active-tab="semana">
+    <!-- Painel lateral esquerdo: Backlog (não aparece na impressão A4) -->
+    <aside class="side-panel backlog-panel no-print" aria-label="Backlog de tarefas">
+      <div class="side-panel-header">
+        <div>
+          <h2>Backlog</h2>
+          <p class="side-panel-subtitle">Sem data definida — arraste para um dia</p>
+        </div>
+        <span class="side-panel-count" id="backlog-count">0</span>
+      </div>
+      <div class="task-list side-panel-list" data-list="backlog"></div>
+      <button type="button" class="add-item-btn side-panel-add-btn" data-add="backlog">+ Nova tarefa no backlog</button>
+    </aside>
+
+    <article class="planner-sheet" id="planner-sheet" aria-label="Planner Semanal">
+      <!-- Faixa superior escura estilo bloco de mesa -->
+      <div class="pad-binding" aria-hidden="true"></div>
+
+      <div class="sheet-frame">
+        <!-- Cabeçalho -->
+        <header class="planner-header">
+          <div class="title-group">
+            <h1>Planner Semanal</h1>
+            <svg class="title-sparks" viewBox="0 0 16 28" width="14" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="2" y1="6" x2="10" y2="3"></line>
+              <line x1="3" y1="14" x2="12" y2="14"></line>
+              <line x1="2" y1="22" x2="10" y2="25"></line>
+            </svg>
+          </div>
+
+          <label class="month-year-field">
+            <span>Mês/Ano:</span>
+            <input type="text" id="month-year" autocomplete="off" spellcheck="false" aria-label="Mês e Ano">
+          </label>
+        </header>
+
+        <!-- Grade dos dias da semana -->
+        <section class="week-grid" aria-label="Dias da semana">
+          <!-- Segunda -->
+          <div class="day-column" data-zone="segunda">
+            <div class="day-header">
+              <span class="day-name">Segunda</span>
+              <input type="text" class="day-number" data-day="segunda" maxlength="2" inputmode="numeric" aria-label="Dia de Segunda">
+            </div>
+            <div class="task-list" data-list="segunda"></div>
+            <button type="button" class="add-item-btn no-print" data-add="segunda">+ Adicionar</button>
+          </div>
+
+          <!-- Terça -->
+          <div class="day-column" data-zone="terca">
+            <div class="day-header">
+              <span class="day-name">Terça</span>
+              <input type="text" class="day-number" data-day="terca" maxlength="2" inputmode="numeric" aria-label="Dia de Terça">
+            </div>
+            <div class="task-list" data-list="terca"></div>
+            <button type="button" class="add-item-btn no-print" data-add="terca">+ Adicionar</button>
+          </div>
+
+          <!-- Quarta -->
+          <div class="day-column" data-zone="quarta">
+            <div class="day-header">
+              <span class="day-name">Quarta</span>
+              <input type="text" class="day-number" data-day="quarta" maxlength="2" inputmode="numeric" aria-label="Dia de Quarta">
+            </div>
+            <div class="task-list" data-list="quarta"></div>
+            <button type="button" class="add-item-btn no-print" data-add="quarta">+ Adicionar</button>
+          </div>
+
+          <!-- Quinta -->
+          <div class="day-column" data-zone="quinta">
+            <div class="day-header">
+              <span class="day-name">Quinta</span>
+              <input type="text" class="day-number" data-day="quinta" maxlength="2" inputmode="numeric" aria-label="Dia de Quinta">
+            </div>
+            <div class="task-list" data-list="quinta"></div>
+            <button type="button" class="add-item-btn no-print" data-add="quinta">+ Adicionar</button>
+          </div>
+
+          <!-- Sexta -->
+          <div class="day-column" data-zone="sexta">
+            <div class="day-header">
+              <span class="day-name">Sexta</span>
+              <input type="text" class="day-number" data-day="sexta" maxlength="2" inputmode="numeric" aria-label="Dia de Sexta">
+            </div>
+            <div class="task-list" data-list="sexta"></div>
+            <button type="button" class="add-item-btn no-print" data-add="sexta">+ Adicionar</button>
+          </div>
+
+          <!-- Sábado + Domingo -->
+          <div class="weekend-column">
+            <div class="day-column saturday" data-zone="sabado">
+              <div class="day-header">
+                <span class="day-name">Sábado</span>
+                <input type="text" class="day-number" data-day="sabado" maxlength="2" inputmode="numeric" aria-label="Dia de Sábado">
+              </div>
+              <div class="task-list" data-list="sabado"></div>
+              <button type="button" class="add-item-btn no-print" data-add="sabado">+ Adicionar</button>
+            </div>
+
+            <div class="day-column sunday" data-zone="domingo">
+              <div class="day-header">
+                <span class="day-name">Domingo</span>
+                <input type="text" class="day-number" data-day="domingo" maxlength="2" inputmode="numeric" aria-label="Dia de Domingo">
+              </div>
+              <div class="task-list" data-list="domingo"></div>
+              <button type="button" class="add-item-btn no-print" data-add="domingo">+ Adicionar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Seção inferior: Importante e Prioridades -->
+        <section class="bottom-section" aria-label="Importante e Prioridades">
+          <div class="important-panel">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="2.5" width="15" height="15" rx="3"></rect>
+                  <polyline points="6.5 10.2 9 12.7 13.8 7.5"></polyline>
+                </svg>
+              </span>
+              <h2>Importante</h2>
+              <svg class="mini-sparks" viewBox="0 0 12 20" width="10" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="1.5" y1="4" x2="7.5" y2="2"></line>
+                <line x1="2" y1="10" x2="9" y2="10"></line>
+                <line x1="1.5" y1="16" x2="7.5" y2="18"></line>
+              </svg>
+            </div>
+            <div class="important-box">
+              <div class="task-list" data-list="importante"></div>
+              <button type="button" class="add-item-btn no-print" data-add="importante">+ Adicionar</button>
+            </div>
+          </div>
+
+          <div class="priorities-panel">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="2.5" width="15" height="15" rx="3"></rect>
+                  <polyline points="6.5 10.2 9 12.7 13.8 7.5"></polyline>
+                </svg>
+              </span>
+              <h2>Prioridades</h2>
+              <svg class="mini-sparks" viewBox="0 0 12 20" width="10" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="1.5" y1="4" x2="7.5" y2="2"></line>
+                <line x1="2" y1="10" x2="9" y2="10"></line>
+                <line x1="1.5" y1="16" x2="7.5" y2="18"></line>
+              </svg>
+            </div>
+            <div class="priorities-grid">
+              <div class="priority-col">
+                <div class="task-list priority-list" data-list="prioridades-1"></div>
+                <button type="button" class="add-item-btn no-print" data-add="prioridades-1">+ Adicionar</button>
+              </div>
+              <div class="priority-col">
+                <div class="task-list priority-list" data-list="prioridades-2"></div>
+                <button type="button" class="add-item-btn no-print" data-add="prioridades-2">+ Adicionar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <!-- Painel lateral direito: Tarefas Concluídas (não aparece na impressão A4) -->
+    <aside class="side-panel completed-panel no-print" aria-label="Tarefas concluídas">
+      <div class="side-panel-header completed-header">
+        <div>
+          <h2>Concluídas</h2>
+          <p class="side-panel-subtitle">Finalizadas com data e hora</p>
+        </div>
+        <span class="side-panel-count" id="completed-count">0</span>
+      </div>
+      <div class="task-list side-panel-list completed-list" data-list="concluidas"></div>
+    </aside>
+  </main>
+
+  <!-- Modal de confirmação para limpar -->
+  <dialog class="confirm-dialog no-print" id="clear-dialog">
+    <form method="dialog" class="dialog-content">
+      <h3>Limpar planner?</h3>
+      <p>Isso vai apagar todas as tarefas, datas e o campo Mês/Ano.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Limpar tudo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal para mover tarefa (toque no celular ou atalho rápido) -->
+  <dialog class="confirm-dialog no-print" id="move-dialog">
+    <div class="dialog-content">
+      <h3>Mover tarefa para</h3>
+      <p class="move-task-preview" id="move-task-preview"></p>
+      <div class="move-options" id="move-options"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="btn-close-move">Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal de configuração de sincronização GitHub (opcional para editar do celular/outro PC) -->
+  <dialog class="confirm-dialog sync-dialog no-print" id="sync-dialog">
+    <form method="dialog" class="dialog-content" id="sync-form">
+      <h3>Sincronização com GitHub</h3>
+      <p>Configure seu repositório para puxar e enviar alterações direto do celular ou de outro PC.</p>
+      <label class="form-field">
+        <span>Repositório (usuario/repo)</span>
+        <input type="text" id="gh-repo" placeholder="ex: francisco/planner" autocomplete="off">
+      </label>
+      <label class="form-field">
+        <span>Branch</span>
+        <input type="text" id="gh-branch" value="main" autocomplete="off">
+      </label>
+      <label class="form-field">
+        <span>Arquivo JSON</span>
+        <input type="text" id="gh-path" value="planner-data.json" autocomplete="off">
+      </label>
+      <label class="form-field">
+        <span>Personal Access Token (salvo só neste aparelho)</span>
+        <input type="password" id="gh-token" placeholder="github_pat_..." autocomplete="off">
+      </label>
+      <div class="dialog-actions sync-actions">
+        <button type="button" class="btn btn-secondary" id="btn-gh-pull">Puxar agora</button>
+        <button type="submit" value="cancel" class="btn btn-secondary">Fechar</button>
+        <button type="button" class="btn btn-primary" id="btn-gh-save">Salvar e Sincronizar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

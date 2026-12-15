@@ -1,0 +1,10 @@
+{
+  "name": "Planner Semanal",
+  "short_name": "Planner",
+  "description": "Planner semanal interativo com Backlog, Concluídas e impressão A4 paisagem",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eceef1",
+  "theme_color": "#333538",
+  "lang": "pt-BR"
+}
