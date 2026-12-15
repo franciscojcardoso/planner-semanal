@@ -416,6 +416,15 @@
     }
   }
 
+  function updateDayCount(dayId) {
+    if (!DAY_IDS.includes(dayId)) return;
+    const badge = document.querySelector(`.day-count[data-count="${dayId}"]`);
+    if (!badge) return;
+    const count = state.lists[dayId].length;
+    badge.textContent = String(count);
+    badge.classList.toggle("is-empty", count === 0);
+  }
+
   function renderList(listId) {
     const container = document.querySelector(`.task-list[data-list="${listId}"]`);
     if (!container) return;
@@ -427,6 +436,7 @@
     if (listId === "backlog" || listId === "concluidas") {
       updateSideCounts();
     }
+    updateDayCount(listId);
     syncMobileAccordion(listId);
   }
 
@@ -727,8 +737,7 @@
     const header = col.querySelector(".day-header");
     if (!header || !dayId) return;
 
-    header.addEventListener("click", (e) => {
-      if (e.target.closest(".day-number")) return;
+    header.addEventListener("click", () => {
       userToggledDays.add(dayId);
       col.classList.toggle("mobile-collapsed");
     });
