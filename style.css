@@ -955,13 +955,61 @@ body {
     width: auto;
   }
 
+  .planner-sheet {
+    aspect-ratio: auto;
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+  }
+
   .week-grid {
     grid-template-columns: 1fr;
+    overflow: visible;
   }
 
   .day-column {
     border-right: none;
-    min-height: 120px;
+    border-bottom: 1px solid var(--border-color);
+    min-height: 0;
+  }
+
+  .day-column .day-header {
+    cursor: pointer;
+    user-select: none;
+    padding: 10px 12px;
+  }
+
+  .day-column .day-name::before {
+    content: "▾";
+    display: inline-block;
+    margin-right: 7px;
+    font-size: 0.85rem;
+    transition: transform 0.15s ease;
+  }
+
+  .day-column.mobile-collapsed .day-name::before {
+    transform: rotate(-90deg);
+  }
+
+  .day-column.mobile-collapsed .task-list,
+  .day-column.mobile-collapsed .add-item-btn {
+    display: none;
+  }
+
+  .day-column .task-list {
+    overflow-y: visible;
+    padding: 8px 8px 4px;
+  }
+
+  .bottom-section {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .important-box {
+    min-height: 90px;
   }
 
   .priorities-grid {

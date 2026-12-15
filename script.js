@@ -90,6 +90,7 @@
   let ghSaveTimer = null;
   let draggedItemId = null;
   let draggedFromList = null;
+  const userToggledDays = new Set();
 
   function createEmptyState() {
     const lists = {};
@@ -403,6 +404,18 @@
     updateSideCounts();
   }
 
+  function syncMobileAccordion(dayId) {
+    if (!DAY_IDS.includes(dayId)) return;
+    const col = document.querySelector(`.day-column[data-zone="${dayId}"]`);
+    if (!col) return;
+    const hasTasks = state.lists[dayId].length > 0;
+    if (hasTasks) {
+      col.classList.remove("mobile-collapsed");
+    } else if (!userToggledDays.has(dayId)) {
+      col.classList.add("mobile-collapsed");
+    }
+  }
+
   function renderList(listId) {
     const container = document.querySelector(`.task-list[data-list="${listId}"]`);
     if (!container) return;
@@ -414,6 +427,7 @@
     if (listId === "backlog" || listId === "concluidas") {
       updateSideCounts();
     }
+    syncMobileAccordion(listId);
   }
 
   function openMoveDialog(item, fromList) {
@@ -706,6 +720,19 @@
     sel.removeAllRanges();
     sel.addRange(range);
   }
+
+  // ===== Acordeão dos dias no Mobile =====
+  document.querySelectorAll(".day-column").forEach((col) => {
+    const dayId = col.dataset.zone;
+    const header = col.querySelector(".day-header");
+    if (!header || !dayId) return;
+
+    header.addEventListener("click", (e) => {
+      if (e.target.closest(".day-number")) return;
+      userToggledDays.add(dayId);
+      col.classList.toggle("mobile-collapsed");
+    });
+  });
 
   // ===== Abas Mobile =====
   document.querySelectorAll(".mobile-tab").forEach((tabBtn) => {
