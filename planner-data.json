@@ -10,79 +10,142 @@
     "domingo": ""
   },
   "lists": {
-    "backlog": [
-      {
-        "id": "init-1",
-        "text": "Encomendar o bolo e os salgados p/ o aniversário da mãe",
-        "done": false
-      },
-      {
-        "id": "init-2",
-        "text": "Pagar o apto via Caixa",
-        "done": false
-      },
-      {
-        "id": "init-3",
-        "text": "Falar com o suporte Connect Já sobre o boleto",
-        "done": false
-      },
-      {
-        "id": "init-4",
-        "text": "Vaga da Atlântico",
-        "done": false
-      },
+    "backlog": [],
+    "segunda": [
       {
         "id": "init-5",
         "text": "Comprar o tapete higiênico",
-        "done": false
-      },
-      {
-        "id": "init-6",
-        "text": "Falar com a Camila sobre o encontro presencial",
-        "done": false
-      },
-      {
-        "id": "init-7",
-        "text": "Ver meus exames no Hapvida",
-        "done": false
+        "done": false,
+        "completedAt": null,
+        "originList": null
       },
       {
         "id": "init-8",
         "text": "Artigo Thaís",
-        "done": false
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      },
+      {
+        "id": "mxp3bgm8-tdxoim",
+        "text": "Passar na Francina e pagar o kit de aniversário da mãe",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      },
+      {
+        "id": "mxp3bvhs-46hpzf",
+        "text": "",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      }
+    ],
+    "terca": [],
+    "quarta": [
+      {
+        "id": "mxp2jwx9-bofzk1",
+        "text": "Consulta endócrino - https://maps.app.goo.gl/FrXu66ARPtrepXJi7",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      },
+      {
+        "id": "mxp2k3sn-630iu0",
+        "text": "",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      }
+    ],
+    "quinta": [
+      {
+        "id": "mxoxy8qh-kpzpxd",
+        "text": "Aniversário da mãe",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      },
+      {
+        "id": "mxoxyhog-8wqqbi",
+        "text": "",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      }
+    ],
+    "sexta": [],
+    "sabado": [
+      {
+        "id": "init-12",
+        "text": "Acompanhar a Juciane na consulta na quarta",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      },
+      {
+        "id": "mxoxykog-wknlwa",
+        "text": "Levar os cachorros para tomar banho ",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      }
+    ],
+    "domingo": [],
+    "importante": [],
+    "prioridades-1": [
+      {
+        "id": "init-11",
+        "text": "Colocar os alarmes novamente - medicações",
+        "done": true,
+        "completedAt": null,
+        "originList": null
+      }
+    ],
+    "prioridades-2": [],
+    "concluidas": [
+      {
+        "id": "init-2",
+        "text": "Pagar o apto via Caixa",
+        "done": true,
+        "completedAt": "2026-12-15T19:24:44.449Z",
+        "originList": "segunda"
+      },
+      {
+        "id": "init-7",
+        "text": "Ver meus exames no Hapvida",
+        "done": true,
+        "completedAt": "2026-12-15T19:24:38.992Z",
+        "originList": "segunda"
+      },
+      {
+        "id": "init-1",
+        "text": "Encomendar o bolo e os salgados p/ o aniversário da mãe",
+        "done": true,
+        "completedAt": "2026-12-15T19:24:13.610Z",
+        "originList": "segunda"
+      },
+      {
+        "id": "init-3",
+        "text": "Falar com o suporte Connect Já sobre o boleto",
+        "done": true,
+        "completedAt": "2026-12-15T16:53:28.017Z",
+        "originList": "segunda"
       },
       {
         "id": "init-9",
         "text": "Avisar a Jamile sobre a academia",
-        "done": false
+        "done": true,
+        "completedAt": "2026-12-15T16:53:26.833Z",
+        "originList": "segunda"
       },
       {
         "id": "init-10",
         "text": "Medir a glicemia",
-        "done": false
-      },
-      {
-        "id": "init-11",
-        "text": "Colocar os alarmes novamente - medicações",
-        "done": false
+        "done": true,
+        "completedAt": "2026-12-15T16:53:24.824Z",
+        "originList": "segunda"
       }
-    ],
-    "segunda": [],
-    "terca": [],
-    "quarta": [
-      {
-        "id": "init-12",
-        "text": "Acompanhar a Juciane na consulta na quarta",
-        "done": false
-      }
-    ],
-    "quinta": [],
-    "sexta": [],
-    "sabado": [],
-    "domingo": [],
-    "importante": [],
-    "prioridades-1": [],
-    "prioridades-2": [],
-    "concluidas": []
+    ]
   }
 }
