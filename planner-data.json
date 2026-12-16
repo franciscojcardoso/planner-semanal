@@ -12,15 +12,7 @@
   "lists": {
     "backlog": [],
     "segunda": [],
-    "terca": [
-      {
-        "id": "mxpk3jne-x6ph34",
-        "text": "Enviar o relatório referente a Dezembro - ESP",
-        "done": false,
-        "completedAt": null,
-        "originList": null
-      }
-    ],
+    "terca": [],
     "quarta": [
       {
         "id": "mxp2jwx9-bofzk1",
@@ -76,6 +68,13 @@
     ],
     "prioridades-2": [],
     "concluidas": [
+      {
+        "id": "mxpk3jne-x6ph34",
+        "text": "Enviar o relatório referente a Dezembro - ESP",
+        "done": true,
+        "completedAt": "2026-12-16T03:14:37.810Z",
+        "originList": "terca"
+      },
       {
         "id": "init-5",
         "text": "Comprar o tapete higiênico",
