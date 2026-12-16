@@ -12,7 +12,15 @@
   "lists": {
     "backlog": [],
     "segunda": [],
-    "terca": [],
+    "terca": [
+      {
+        "id": "mxpk3jne-x6ph34",
+        "text": "Enviar o relatório ",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      }
+    ],
     "quarta": [
       {
         "id": "mxp2jwx9-bofzk1",
