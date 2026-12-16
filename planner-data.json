@@ -11,22 +11,7 @@
   },
   "lists": {
     "backlog": [],
-    "segunda": [
-      {
-        "id": "init-5",
-        "text": "Comprar o tapete higiênico",
-        "done": false,
-        "completedAt": null,
-        "originList": null
-      },
-      {
-        "id": "init-8",
-        "text": "Artigo Thaís - responder o email da ",
-        "done": false,
-        "completedAt": null,
-        "originList": null
-      }
-    ],
+    "segunda": [],
     "terca": [],
     "quarta": [
       {
@@ -90,6 +75,20 @@
     ],
     "prioridades-2": [],
     "concluidas": [
+      {
+        "id": "init-5",
+        "text": "Comprar o tapete higiênico",
+        "done": true,
+        "completedAt": "2026-12-16T03:13:30.860Z",
+        "originList": "segunda"
+      },
+      {
+        "id": "init-8",
+        "text": "Artigo Thaís - responder o email",
+        "done": true,
+        "completedAt": "2026-12-16T03:13:28.902Z",
+        "originList": "segunda"
+      },
       {
         "id": "mxp3bgm8-tdxoim",
         "text": "Passar na Francina e pagar o kit de aniversário da mãe",
