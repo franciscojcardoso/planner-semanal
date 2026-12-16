@@ -25,13 +25,6 @@
         "done": false,
         "completedAt": null,
         "originList": null
-      },
-      {
-        "id": "mxp3bgm8-tdxoim",
-        "text": "Passar na Francina e pagar o kit de aniversário da mãe",
-        "done": false,
-        "completedAt": null,
-        "originList": null
       }
     ],
     "terca": [],
@@ -97,6 +90,13 @@
     ],
     "prioridades-2": [],
     "concluidas": [
+      {
+        "id": "mxp3bgm8-tdxoim",
+        "text": "Passar na Francina e pagar o kit de aniversário da mãe",
+        "done": true,
+        "completedAt": "2026-12-16T03:13:05.499Z",
+        "originList": "segunda"
+      },
       {
         "id": "init-2",
         "text": "Pagar o apto via Caixa",
