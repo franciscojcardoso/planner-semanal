@@ -34,7 +34,7 @@
     "sabado": [
       {
         "id": "init-12",
-        "text": "Acompanhar a Juciane ",
+        "text": "Exame de sangue - Eu e  Juciane",
         "done": false,
         "completedAt": null,
         "originList": null
@@ -160,5 +160,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-17T02:20:27.533Z"
+  "updatedAt": "2026-12-17T02:20:39.261Z"
 }
