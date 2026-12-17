@@ -1,11 +1,16 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const os = require("os");
 const { execFile } = require("child_process");
 
-const PORT = process.env.PORT || 3000;
+const HOST = "0.0.0.0";
+const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
 const DATA_FILE = path.join(ROOT, "planner-data.json");
+const BACKUPS_DIR = path.join(ROOT, "backups");
+const SYNC_SCRIPT = path.join(ROOT, "sync-git.ps1");
+const AUTO_SYNC_INTERVAL_MS = 15 * 60 * 1000; // 15 minutos
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -16,6 +21,63 @@ const MIME_TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
 };
+
+let syncInProgress = false;
+
+function ensureBackupsDir() {
+  if (!fs.existsSync(BACKUPS_DIR)) {
+    fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+  }
+}
+
+function writeDailyBackup(formattedJson) {
+  try {
+    ensureBackupsDir();
+    const today = new Date().toISOString().slice(0, 10);
+    const backupFile = path.join(BACKUPS_DIR, `planner-${today}.json`);
+    fs.writeFileSync(backupFile, formattedJson, "utf8");
+  } catch (err) {
+    console.error("Aviso: falha ao gravar backup diário:", err.message);
+  }
+}
+
+function runGitSync(callback) {
+  if (syncInProgress) {
+    if (callback) callback(null, "skipped");
+    return;
+  }
+  syncInProgress = true;
+  execFile(
+    "powershell.exe",
+    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SYNC_SCRIPT],
+    { cwd: ROOT },
+    (err) => {
+      syncInProgress = false;
+      if (!err) {
+        try {
+          const current = fs.readFileSync(DATA_FILE, "utf8");
+          writeDailyBackup(current);
+        } catch {
+          // ignore
+        }
+      }
+      if (callback) callback(err);
+    }
+  );
+}
+
+function getLocalIps() {
+  const nets = os.networkInterfaces();
+  const ips = [];
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === "IPv4" && !net.internal && !net.address.startsWith("169.254.")) {
+        ips.push(net.address);
+      }
+    }
+  }
+  return ips;
+}
 
 function sendJson(res, status, data) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -37,7 +99,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // API para salvar o JSON
+  // API para salvar o JSON + backup diário local
   if (urlPath === "/api/planner" && req.method === "POST") {
     let body = "";
     req.on("data", (chunk) => {
@@ -54,6 +116,7 @@ const server = http.createServer((req, res) => {
           if (err) {
             return sendJson(res, 500, { error: "Failed to save planner-data.json" });
           }
+          writeDailyBackup(formatted);
           sendJson(res, 200, { ok: true });
         });
       } catch {
@@ -63,20 +126,14 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // API para sincronizar com o Git (commit + push)
+  // API para sincronizar com o Git (pull + commit + push)
   if (urlPath === "/api/sync" && req.method === "POST") {
-    const syncScript = path.join(ROOT, "sync-git.ps1");
-    execFile(
-      "powershell.exe",
-      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", syncScript],
-      { cwd: ROOT },
-      (err) => {
-        if (err) {
-          return sendJson(res, 500, { error: "Falha ao sincronizar com o Git" });
-        }
-        sendJson(res, 200, { ok: true });
+    runGitSync((err) => {
+      if (err) {
+        return sendJson(res, 500, { error: "Falha ao sincronizar com o Git" });
       }
-    );
+      sendJson(res, 200, { ok: true });
+    });
     return;
   }
 
@@ -102,7 +159,15 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`Planner Semanal rodando em http://localhost:${PORT}`);
-  console.log(`Dados salvos automaticamente em: ${DATA_FILE}`);
+server.listen(PORT, HOST, () => {
+  console.log(`Planner Semanal (Servidor de Casa) rodando em:`);
+  console.log(`  Local: http://localhost:${PORT}`);
+  for (const ip of getLocalIps()) {
+    console.log(`  Rede:  http://${ip}:${PORT}`);
+  }
+  console.log(`Backups diários em: ${BACKUPS_DIR}`);
+
+  // Sincroniza ao iniciar e a cada 15 minutos com o GitHub (espelho do PWA)
+  runGitSync();
+  setInterval(() => runGitSync(), AUTO_SYNC_INTERVAL_MS);
 });
