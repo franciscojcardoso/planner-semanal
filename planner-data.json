@@ -20,13 +20,6 @@
         "done": false,
         "completedAt": null,
         "originList": null
-      },
-      {
-        "id": "mxpk5ian-bmf3y3",
-        "text": "Pagar o plano da Juciane",
-        "done": false,
-        "completedAt": null,
-        "originList": null
       }
     ],
     "quinta": [
@@ -75,6 +68,13 @@
     ],
     "prioridades-2": [],
     "concluidas": [
+      {
+        "id": "mxpk5ian-bmf3y3",
+        "text": "Pagar o plano da Juciane",
+        "done": true,
+        "completedAt": "2026-12-17T00:20:52.886Z",
+        "originList": "quarta"
+      },
       {
         "id": "mxpk3jne-x6ph34",
         "text": "Enviar o relatório referente a Dezembro - ESP",
@@ -146,5 +146,6 @@
         "originList": "segunda"
       }
     ]
-  }
+  },
+  "updatedAt": "2026-12-17T00:20:58.256Z"
 }
