@@ -13,19 +13,18 @@
     "backlog": [],
     "segunda": [],
     "terca": [],
-    "quarta": [
-      {
-        "id": "mxqtdd78-kt14b7",
-        "text": "",
-        "done": false,
-        "completedAt": null,
-        "originList": null
-      }
-    ],
+    "quarta": [],
     "quinta": [
       {
         "id": "mxoxy8qh-kpzpxd",
         "text": "Aniversário da mãe",
+        "done": false,
+        "completedAt": null,
+        "originList": null
+      },
+      {
+        "id": "mxqtdd78-kt14b7",
+        "text": "",
         "done": false,
         "completedAt": null,
         "originList": null
@@ -161,5 +160,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-17T00:21:22.898Z"
+  "updatedAt": "2026-12-17T02:19:49.476Z"
 }
