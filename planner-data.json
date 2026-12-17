@@ -34,7 +34,7 @@
     "sabado": [
       {
         "id": "init-12",
-        "text": "Acompanhar a Juciane na consulta na quarta",
+        "text": "Acompanhar a Juciane ",
         "done": false,
         "completedAt": null,
         "originList": null
@@ -160,5 +160,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-17T02:20:17.987Z"
+  "updatedAt": "2026-12-17T02:20:27.533Z"
 }
