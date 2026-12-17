@@ -15,8 +15,8 @@
     "terca": [],
     "quarta": [
       {
-        "id": "mxp2jwx9-bofzk1",
-        "text": "Consulta endócrino - https://maps.app.goo.gl/FrXu66ARPtrepXJi7",
+        "id": "mxqtcyyf-gbm9cs",
+        "text": "Conferir ",
         "done": false,
         "completedAt": null,
         "originList": null
@@ -68,6 +68,13 @@
     ],
     "prioridades-2": [],
     "concluidas": [
+      {
+        "id": "mxp2jwx9-bofzk1",
+        "text": "Consulta endócrino - https://maps.app.goo.gl/FrXu66ARPtrepXJi7",
+        "done": true,
+        "completedAt": "2026-12-17T00:21:00.592Z",
+        "originList": "quarta"
+      },
       {
         "id": "mxpk5ian-bmf3y3",
         "text": "Pagar o plano da Juciane",
@@ -147,5 +154,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-17T00:20:58.256Z"
+  "updatedAt": "2026-12-17T00:21:03.586Z"
 }
